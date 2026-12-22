@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797973279.7864525,
-    "seen": 1797973333.89404,
-    "ast_hash": "3562dbdbaf06bb75c7ef98bd5e2f66f7",
+    "mtime": 1797973929.5782738,
+    "seen": 1797973978.468129,
+    "ast_hash": "3c6a0c884596350e7c4eedc77c70ffa1",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -45,6 +45,24 @@
     "mtime": 1797973279.7853038,
     "seen": 1797973333.894061,
     "ast_hash": "105b9731a2fbea44bc468ddb48abd8f5",
+    "semantic_hash": ""
+  },
+  "src/CalendarBoard.tsx": {
+    "mtime": 1797973929.5779023,
+    "seen": 1797973978.468134,
+    "ast_hash": "89a1083e8800db74961561a5d5e25d0c",
+    "semantic_hash": ""
+  },
+  "public/avatar-tattoo.jpg": {
+    "mtime": 1797973864.9925582,
+    "seen": 1797973978.4681568,
+    "ast_hash": "a603057c99e7beaaeeb263fc4cd71f06",
+    "semantic_hash": ""
+  },
+  "public/bg-video.mp4": {
+    "mtime": 1797973864.9849086,
+    "seen": 1797973978.468159,
+    "ast_hash": "4296b1d7256a963ac7ef5c6dd60e5ed4",
     "semantic_hash": ""
   }
 }
