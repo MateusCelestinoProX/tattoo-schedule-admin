@@ -1,7 +1,7 @@
 # Graph Report - tattoo-schedule-admin  (2026-12-22)
 
 ## Corpus Check
-- 8 files · ~6,176 words
+- 8 files · ~6,247 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a8ef00f5`
+- Built from commit: `23e6cf67`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
