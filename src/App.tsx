@@ -139,6 +139,7 @@ export default function App() {
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [rawLeads, setRawLeads] = useState<RawLeadRow[]>([]);
   const [blobBriefings, setBlobBriefings] = useState<ChatBriefingRecord[]>([]);
+  const [blobBookings, setBlobBookings] = useState<CalendarBooking[]>([]);
   const [blobLive, setBlobLive] = useState(false);
   const [scheduleConfig, setScheduleConfig] = useState<ScheduleConfig>(() =>
     loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG)
@@ -147,6 +148,7 @@ export default function App() {
   const [configFeedback, setConfigFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [selected, setSelected] = useState<CalendarBooking | null>(null);
   const sheetDragStart = useRef<number | null>(null);
+  const blobBookingsLoadedRef = useRef(false);
 
   useEffect(() => {
     document.title = sessionEmail ? `${BRAND} · Agenda Admin` : 'Admin Login';
@@ -173,9 +175,20 @@ export default function App() {
             try { window.sessionStorage.removeItem(TOKEN_KEY); } catch {}
             setAdminToken(null);
           } else if (brRes.ok) {
-            const brJson = (await brRes.json()) as { ok?: boolean; items?: ChatBriefingRecord[] };
+            const brJson = (await brRes.json()) as {
+              ok?: boolean;
+              items?: ChatBriefingRecord[];
+              bookings?: CalendarBooking[];
+            };
             if (brJson.ok && Array.isArray(brJson.items)) {
               setBlobBriefings(brJson.items);
+              if (Array.isArray(brJson.bookings)) {
+                setBlobBookings(brJson.bookings);
+                if (!sb || !isSB) {
+                  blobBookingsLoadedRef.current = true;
+                  setBookings(brJson.bookings);
+                }
+              }
               setBlobLive(true);
             }
           }
@@ -185,7 +198,7 @@ export default function App() {
       }
 
       if (!sb || !isSB) {
-        setBookings(seedBookings());
+        setBookings((cur) => (blobBookingsLoadedRef.current ? cur : seedBookings()));
         setLeads(seedLeads());
         setRawLeads([]);
         setScheduleConfig(loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG));
@@ -273,10 +286,12 @@ export default function App() {
     } catch {}
     setSessionEmail(null);
     setAdminToken(null);
+    blobBookingsLoadedRef.current = false;
     setBookings([]);
     setLeads([]);
     setRawLeads([]);
     setBlobBriefings([]);
+    setBlobBookings([]);
     setBlobLive(false);
     setSelected(null);
   }
@@ -317,6 +332,18 @@ export default function App() {
     haptic();
     if (!sb || !isSB) {
       if (table === 'minisite_bookings') {
+        const linkedSubId =
+          selected && selected.id === id
+            ? (selected as CalendarBooking & { submissionId?: string }).submissionId
+            : (blobBookings.find((r) => r.id === id) as (CalendarBooking & { submissionId?: string }) | undefined)?.submissionId;
+        if (blobLive && linkedSubId && adminToken) {
+          await updateBriefingStatus(linkedSubId, status);
+          setBlobBookings((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
+          setBookings((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
+          setSelected((cur) => (cur && cur.id === id ? { ...cur, status } : cur));
+          return;
+        }
+        setBlobBookings((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
         setBookings((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
         setSelected((cur) => (cur && cur.id === id ? { ...cur, status } : cur));
       } else {
@@ -375,6 +402,11 @@ export default function App() {
       });
       if (res.ok) {
         setBlobBriefings((prev) => prev.filter((item) => item.id !== id));
+        setBlobBookings((prev) => {
+          const next = prev.filter((bk) => (bk as CalendarBooking & { submissionId?: string }).submissionId !== id);
+          if (!sb || !isSB) setBookings(next);
+          return next;
+        });
       }
       return;
     }
@@ -384,15 +416,35 @@ export default function App() {
   }
 
   const q = query.trim().toLowerCase();
-  const fBookings = useMemo(() => bookings.filter((b) => (statusFilter === 'all' || b.status === statusFilter) && (!q || `${b.guest_name} ${b.guest_phone} ${b.service_name}`.toLowerCase().includes(q))), [bookings, statusFilter, q]);
+  const normalizePhoneKey = (raw: string) => {
+    let d = String(raw || '').replace(/\D+/g, '');
+    if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+    return d;
+  };
+
+  const effectiveBookings = blobLive && !isSB ? blobBookings : bookings;
+
+  const selectedBriefing = useMemo(() => {
+    if (!selected) return null;
+    const selWithSub = selected as CalendarBooking & { submissionId?: string };
+    if (selWithSub.submissionId) {
+      const exact = chatBriefings.find((b) => b.submissionId === selWithSub.submissionId);
+      if (exact) return exact;
+    }
+    const key = normalizePhoneKey(selected.guest_phone);
+    if (key.length < 10) return null;
+    return chatBriefings.find((b) => normalizePhoneKey(b.phone) === key) ?? null;
+  }, [selected, chatBriefings]);
+
+  const fBookings = useMemo(() => effectiveBookings.filter((b) => (statusFilter === 'all' || b.status === statusFilter) && (!q || `${b.guest_name} ${b.guest_phone} ${b.service_name}`.toLowerCase().includes(q))), [effectiveBookings, statusFilter, q]);
   const fLeads = useMemo(() => leads.filter((l) => (statusFilter === 'all' || l.status === statusFilter) && (!q || `${l.name} ${l.phone} ${l.service_name} ${l.notes}`.toLowerCase().includes(q))), [leads, statusFilter, q]);
 
   const todayCount = useMemo(() => {
     const now = new Date();
-    return bookings.filter((b) => isSameDay(new Date(b.start_at), now)).length;
-  }, [bookings]);
-  const pendingCount = useMemo(() => bookings.filter((b) => b.status === 'pending').length, [bookings]);
-  const confirmedCount = useMemo(() => bookings.filter((b) => b.status === 'confirmed').length, [bookings]);
+    return effectiveBookings.filter((b) => isSameDay(new Date(b.start_at), now)).length;
+  }, [effectiveBookings]);
+  const pendingCount = useMemo(() => effectiveBookings.filter((b) => b.status === 'pending').length, [effectiveBookings]);
+  const confirmedCount = useMemo(() => effectiveBookings.filter((b) => b.status === 'confirmed').length, [effectiveBookings]);
 
   const waLink = (phone: string) => `https://wa.me/55${phone.replace(/\D/g, '').replace(/^55/, '')}`;
 
@@ -522,7 +574,7 @@ export default function App() {
                 </div>
                 <div className="kpi-pill">
                   <span className="kpi-label">Total</span>
-                  <span className="kpi-value">{bookings.length}</span>
+                  <span className="kpi-value">{effectiveBookings.length}</span>
                 </div>
                 <div className="kpi-pill">
                   <span className="kpi-label">Pendentes</span>
@@ -541,7 +593,7 @@ export default function App() {
                 <CalendarBoard
                   mode={view}
                   cursor={cursor}
-                  bookings={bookings}
+                  bookings={effectiveBookings}
                   scheduleConfig={scheduleConfig}
                   isMobile={isMobile}
                   onChangeCursor={setCursor}
@@ -560,6 +612,11 @@ export default function App() {
                   mediaToken={adminToken}
                   onUpdateStatus={updateBriefingStatus}
                   onDeleteBriefing={blobLive ? deleteBriefing : undefined}
+                  onOpenCalendarDate={(isoDate) => {
+                    const dt = new Date(isoDate);
+                    if (!Number.isNaN(dt.getTime())) setCursor(dt);
+                    setView('day');
+                  }}
                 />
               ) : view === 'config' ? (
                 <ScheduleSettings
@@ -711,6 +768,40 @@ export default function App() {
               <div><strong>WhatsApp:</strong> {selected.guest_phone}</div>
               {selected.notes && <div><strong>Obs:</strong> {selected.notes}</div>}
             </div>
+
+            {selectedBriefing && (
+              <div className="modal-briefing-box">
+                <div className="modal-briefing-head">
+                  <span>Briefing vinculado</span>
+                  <button
+                    type="button"
+                    className="modal-briefing-link"
+                    onClick={() => {
+                      setSelected(null);
+                      setView('chat');
+                    }}
+                  >
+                    Abrir completo →
+                  </button>
+                </div>
+                <div className="modal-briefing-grid">
+                  {selectedBriefing.age && <div><strong>Idade:</strong> {selectedBriefing.age} anos</div>}
+                  {selectedBriefing.bodyPart && <div><strong>Local:</strong> {selectedBriefing.bodyPart}</div>}
+                  {selectedBriefing.tattooSize && <div><strong>Tamanho:</strong> {selectedBriefing.tattooSize}</div>}
+                  <div><strong>Sinal:</strong> R$ {selectedBriefing.pixAmount},00 ({selectedBriefing.stage === 'cliente_confirmou_pagamento' ? 'Pago' : 'Pendente'})</div>
+                </div>
+                {selectedBriefing.projectDetails && (
+                  <p className="modal-briefing-desc">{selectedBriefing.projectDetails}</p>
+                )}
+                {selectedBriefing.referenceMeta?.blobPathname && adminToken && !selectedBriefing.referenceMeta.type.startsWith('video/') && (
+                  <img
+                    src={`/api/media?pathname=${encodeURIComponent(selectedBriefing.referenceMeta.blobPathname)}&token=${encodeURIComponent(adminToken)}`}
+                    alt={selectedBriefing.referenceMeta.name}
+                    className="modal-ref-thumb"
+                  />
+                )}
+              </div>
+            )}
 
             <div className="modal-actions-grid">
               <button type="button" className="btn-ghost modal-action-btn" onClick={() => void setRowStatus('minisite_bookings', selected.id, 'confirmed')}><CheckCircle2 size={15} /> Confirmar</button>

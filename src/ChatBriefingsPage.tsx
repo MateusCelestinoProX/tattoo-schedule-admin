@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  CalendarCheck2,
   Check,
   CheckCircle2,
   Clock,
@@ -31,6 +32,17 @@ export interface ReferenceMeta {
   blobPathname?: string;
 }
 
+export interface LinkedBooking {
+  bookingId: string;
+  guestName?: string;
+  guestPhone?: string;
+  startAt: string;
+  endAt: string;
+  durationMin: number;
+  notes?: string;
+  bookedAt?: string;
+}
+
 export interface ChatBriefingRecord {
   id: string;
   submissionId: string;
@@ -41,6 +53,7 @@ export interface ChatBriefingRecord {
   tattooSize: string;
   projectDetails: string;
   referenceMeta: ReferenceMeta | null;
+  booking?: LinkedBooking | null;
   stage: ChatStage;
   status: string;
   pixAmount: number;
@@ -276,6 +289,22 @@ export function extractChatBriefings(leads: RawLeadRow[], isCloudConnected: bool
 
 type FilterKey = 'all' | ChatStage | 'completed' | 'cancelled';
 
+function formatBookingShort(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function formatBookingFull(startIso: string, endIso: string): string {
+  const s = new Date(startIso);
+  const e = new Date(endIso);
+  if (Number.isNaN(s.getTime())) return '—';
+  const day = s.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+  const t1 = s.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const t2 = Number.isNaN(e.getTime()) ? '' : ` – ${e.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  return `${day} · ${t1}${t2}`;
+}
+
 export function ChatBriefingsPage({
   items,
   isCloudConnected,
@@ -283,6 +312,7 @@ export function ChatBriefingsPage({
   mediaToken,
   onUpdateStatus,
   onDeleteBriefing,
+  onOpenCalendarDate,
 }: {
   items: ChatBriefingRecord[];
   isCloudConnected: boolean;
@@ -290,6 +320,7 @@ export function ChatBriefingsPage({
   mediaToken: string | null;
   onUpdateStatus: (id: string, status: string) => Promise<void>;
   onDeleteBriefing?: (id: string) => Promise<void>;
+  onOpenCalendarDate?: (isoDate: string) => void;
 }) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [query, setQuery] = useState('');
@@ -341,10 +372,11 @@ export function ChatBriefingsPage({
     const first = displayName(it.name).split(' ')[0] || 'tudo bem';
     const msg = [
       `Fala ${first}! Recebi seu briefing no Ink Studio.`,
+      it.booking ? `Horário agendado: ${formatBookingFull(it.booking.startAt, it.booking.endAt)}` : '',
       it.bodyPart ? `Local: ${it.bodyPart}` : '',
       it.tattooSize ? `Tamanho: ${it.tattooSize}` : '',
       it.stage === 'cliente_confirmou_pagamento'
-        ? 'Me manda o comprovante do Pix de R$ 199 e sua referência aqui pra já confirmarmos o horário!'
+        ? 'Me manda o comprovante do Pix de R$ 199 e sua referência aqui pra já confirmarmos tudo!'
         : 'Vamos alinhar os detalhes e fechar seu horário?',
     ].filter(Boolean).join('\n');
     return `https://wa.me/55${digits}?text=${encodeURIComponent(msg)}`;
@@ -366,6 +398,7 @@ export function ChatBriefingsPage({
       `INK STUDIO — BRIEFING`,
       `Cliente: ${displayName(it.name)}${it.age ? ` (${it.age} anos)` : ''}`,
       `WhatsApp: ${formatPhonePretty(it.phone)}`,
+      it.booking ? `Horário agendado: ${formatBookingFull(it.booking.startAt, it.booking.endAt)} (${it.booking.durationMin} min)` : 'Horário agendado: ainda não reservado',
       `Local: ${it.bodyPart || '—'} · Tamanho: ${it.tattooSize || '—'}`,
       `Status: ${STAGE_META[it.stage].label}`,
       `Referência: ${it.referenceMeta ? `${it.referenceMeta.name} (${formatFileSize(it.referenceMeta.sizeBytes)})` : 'Não enviada'}`,
@@ -440,6 +473,33 @@ export function ChatBriefingsPage({
           <div className="ink-minor-note">
             <AlertTriangle size={14} />
             <span>Menor de 18 anos — exige autorização presencial do responsável.</span>
+          </div>
+        )}
+
+        {/* Synced Booking Banner */}
+        {it.booking && it.booking.startAt && (
+          <div className="ink-booking-banner">
+            <div className="ink-booking-left">
+              <div className="ink-booking-icon"><CalendarCheck2 size={18} /></div>
+              <div className="ink-booking-meta">
+                <span className="ink-booking-eyebrow">Horário agendado</span>
+                <strong>{formatBookingFull(it.booking.startAt, it.booking.endAt)} · {it.booking.durationMin} min</strong>
+                {it.booking.notes && <span className="ink-booking-note">Obs: {it.booking.notes}</span>}
+              </div>
+            </div>
+            {onOpenCalendarDate && (
+              <button
+                type="button"
+                className="btn-ghost ink-dl-btn"
+                onClick={() => {
+                  haptic();
+                  setMobileOpen(false);
+                  onOpenCalendarDate(it.booking!.startAt);
+                }}
+              >
+                Ver na Agenda
+              </button>
+            )}
           </div>
         )}
 
@@ -740,6 +800,11 @@ export function ChatBriefingsPage({
                       {it.bodyPart && <><span>·</span><span>{it.bodyPart}</span></>}
                       {it.referenceMeta && <Paperclip size={11} className="ink-row-clip" />}
                     </div>
+                    {it.booking && it.booking.startAt && (
+                      <div className="ink-booked-pill">
+                        <CalendarCheck2 size={11} /> {formatBookingShort(it.booking.startAt)}
+                      </div>
+                    )}
                     <p className="ink-row-preview">{it.projectDetails}</p>
                   </div>
                   {it.referenceMeta && !it.referenceMeta.type.startsWith('video/') && (() => {
