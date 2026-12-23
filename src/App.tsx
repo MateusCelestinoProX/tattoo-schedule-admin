@@ -366,6 +366,23 @@ export default function App() {
     await setRowStatus('minisite_leads', id, status);
   }
 
+  async function deleteBriefing(id: string) {
+    haptic();
+    if (blobLive && adminToken) {
+      const res = await fetch(`/api/briefings?submissionId=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (res.ok) {
+        setBlobBriefings((prev) => prev.filter((item) => item.id !== id));
+      }
+      return;
+    }
+    if (!sb || !isSB) {
+      setDemoBriefingStatus((prev) => ({ ...prev, [id]: 'cancelled' }));
+    }
+  }
+
   const q = query.trim().toLowerCase();
   const fBookings = useMemo(() => bookings.filter((b) => (statusFilter === 'all' || b.status === statusFilter) && (!q || `${b.guest_name} ${b.guest_phone} ${b.service_name}`.toLowerCase().includes(q))), [bookings, statusFilter, q]);
   const fLeads = useMemo(() => leads.filter((l) => (statusFilter === 'all' || l.status === statusFilter) && (!q || `${l.name} ${l.phone} ${l.service_name} ${l.notes}`.toLowerCase().includes(q))), [leads, statusFilter, q]);
@@ -542,6 +559,7 @@ export default function App() {
                   isMobile={isMobile}
                   mediaToken={adminToken}
                   onUpdateStatus={updateBriefingStatus}
+                  onDeleteBriefing={blobLive ? deleteBriefing : undefined}
                 />
               ) : view === 'config' ? (
                 <ScheduleSettings

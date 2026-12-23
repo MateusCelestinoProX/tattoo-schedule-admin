@@ -17,6 +17,7 @@ import {
   Ruler,
   Search,
   Sparkles,
+  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
@@ -281,18 +282,21 @@ export function ChatBriefingsPage({
   isMobile,
   mediaToken,
   onUpdateStatus,
+  onDeleteBriefing,
 }: {
   items: ChatBriefingRecord[];
   isCloudConnected: boolean;
   isMobile: boolean;
   mediaToken: string | null;
   onUpdateStatus: (id: string, status: string) => Promise<void>;
+  onDeleteBriefing?: (id: string) => Promise<void>;
 }) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(() => (items[0]?.id ?? null));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; name: string; meta: string } | null>(null);
 
   useEffect(() => {
@@ -607,6 +611,28 @@ export function ChatBriefingsPage({
               <XCircle size={14} /> Cancelar
             </button>
           </div>
+
+          {onDeleteBriefing && (
+            <button
+              type="button"
+              className={`ink-del-btn ${confirmDeleteId === it.id ? 'is-armed' : ''}`}
+              onClick={() => {
+                haptic();
+                if (confirmDeleteId === it.id) {
+                  setConfirmDeleteId(null);
+                  setMobileOpen(false);
+                  void onDeleteBriefing(it.id);
+                } else {
+                  setConfirmDeleteId(it.id);
+                  window.setTimeout(() => setConfirmDeleteId((cur) => (cur === it.id ? null : cur)), 3500);
+                }
+              }}
+              title="Apagar briefing e mídia"
+            >
+              <Trash2 size={14} />
+              <span>{confirmDeleteId === it.id ? 'Confirmar exclusão' : 'Excluir'}</span>
+            </button>
+          )}
 
           {inSheet && (
             <div className="ink-sheet-cta-row">

@@ -1,16 +1,16 @@
 # Graph Report - tattoo-schedule-admin  (2026-12-23)
 
 ## Corpus Check
-- 13 files · ~11,736 words
+- 14 files · ~12,277 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 128 nodes · 205 edges · 11 communities (9 shown, 1 thin omitted)
+- 131 nodes · 208 edges · 12 communities (9 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3b65f0a9`
+- Built from commit: `5c0699af`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,6 +25,7 @@
 - CalendarBoard.tsx
 - admin-login.js
 - briefings.js
+- media.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `App()` - 17 edges
@@ -39,25 +40,25 @@
 10. `extractChatBriefings()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `App()` --calls--> `isSameDay()`  [EXTRACTED]
-  src/App.tsx → src/CalendarBoard.tsx
 - `App()` --calls--> `extractChatBriefings()`  [EXTRACTED]
   src/App.tsx → src/ChatBriefingsPage.tsx
 - `CalendarBoard()` --calls--> `formatDaysSummary()`  [EXTRACTED]
   src/CalendarBoard.tsx → src/scheduleConfig.ts
 - `CalendarBoard()` --calls--> `parseTimeToMinutes()`  [EXTRACTED]
   src/CalendarBoard.tsx → src/scheduleConfig.ts
+- `App()` --calls--> `isSameDay()`  [EXTRACTED]
+  src/App.tsx → src/CalendarBoard.tsx
 - `App()` --calls--> `loadLocalScheduleConfig()`  [EXTRACTED]
   src/App.tsx → src/scheduleConfig.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (11 total, 1 thin omitted)
+## Communities (12 total, 2 thin omitted)
 
 ### Community 0 - "App.tsx"
-Cohesion: 0.18
-Nodes (19): react, App(), changeView(), handleLogin(), handleLogout(), handleSaveScheduleConfig(), setRowStatus(), updateBriefingStatus() (+11 more)
+Cohesion: 0.17
+Nodes (20): react, App(), changeView(), handleLogin(), handleLogout(), handleSaveScheduleConfig(), setRowStatus(), updateBriefingStatus() (+12 more)
 
 ### Community 1 - "compilerOptions"
 Cohesion: 0.12
@@ -84,8 +85,8 @@ Cohesion: 0.32
 Nodes (12): DEFAULT_SCHEDULE_CONFIG, formatDaysSummary(), formatMinutesToTime(), generatePreviewSlots(), parseTimeToMinutes(), ScheduleConfig, SLOT_INTERVALS, SlotInterval (+4 more)
 
 ### Community 7 - "CalendarBoard.tsx"
-Cohesion: 0.24
-Nodes (11): CalendarBoard(), CalendarBooking, CalViewMode, haptic(), isSameDay(), MONTHS, startOfDay(), startOfWeek() (+3 more)
+Cohesion: 0.25
+Nodes (10): CalendarBoard(), CalendarBooking, CalViewMode, haptic(), MONTHS, startOfDay(), startOfWeek(), STATUS_COLORS (+2 more)
 
 ### Community 9 - "admin-login.js"
 Cohesion: 0.83
@@ -94,17 +95,17 @@ Nodes (3): handler(), safeEq(), signToken()
 ## Knowledge Gaps
 - **55 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+50 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 56 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `App.tsx` to `package.json`, `ChatBriefingsPage.tsx`, `scheduleConfig.ts`, `CalendarBoard.tsx`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 - **Why does `lucide-react` connect `package.json` to `App.tsx`, `ChatBriefingsPage.tsx`, `scheduleConfig.ts`, `CalendarBoard.tsx`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `devDependencies` to `package.json`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `version` to the rest of the system?**
   _55 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**

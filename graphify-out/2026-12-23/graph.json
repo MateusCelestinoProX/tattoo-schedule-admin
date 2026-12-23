@@ -40,7 +40,7 @@
       "file_type": "code",
       "norm_label": "chatbriefingrecord",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L30"
+      "source_location": "L33"
     },
     {
       "id": "src_chatbriefingspage_chatstage",
@@ -53,7 +53,7 @@
       "file_type": "code",
       "norm_label": "chatstage",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L22"
+      "source_location": "L24"
     },
     {
       "id": "src_chatbriefingspage_filterkey",
@@ -66,7 +66,7 @@
       "file_type": "code",
       "norm_label": "filterkey",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L272"
+      "source_location": "L276"
     },
     {
       "id": "src_chatbriefingspage_rawleadrow",
@@ -79,7 +79,7 @@
       "file_type": "code",
       "norm_label": "rawleadrow",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L48"
+      "source_location": "L51"
     },
     {
       "id": "src_chatbriefingspage_referencemeta",
@@ -92,7 +92,7 @@
       "file_type": "code",
       "norm_label": "referencemeta",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L24"
+      "source_location": "L26"
     },
     {
       "id": "src_scheduleconfig_scheduleconfig",
@@ -279,6 +279,18 @@
       "source_location": "L79"
     },
     {
+      "id": "src_calendarboard_issameday",
+      "label": "isSameDay()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "App.tsx",
+      "file_type": "code",
+      "norm_label": "issameday()",
+      "source_file": "src/CalendarBoard.tsx",
+      "source_location": "L45"
+    },
+    {
       "id": "src_scheduleconfig_loadlocalscheduleconfig",
       "label": "loadLocalScheduleConfig()",
       "_callable": true,
@@ -339,6 +351,30 @@
       "source_location": "L5"
     },
     {
+      "id": "api_media_handler",
+      "label": "handler()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "media.js",
+      "file_type": "code",
+      "norm_label": "handler()",
+      "source_file": "api/media.js",
+      "source_location": "L23"
+    },
+    {
+      "id": "api_media_verifytoken",
+      "label": "verifyToken()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "media.js",
+      "file_type": "code",
+      "norm_label": "verifytoken()",
+      "source_file": "api/media.js",
+      "source_location": "L5"
+    },
+    {
       "id": "src_chatbriefingspage_chatbriefingspage",
       "label": "ChatBriefingsPage()",
       "_callable": true,
@@ -348,7 +384,7 @@
       "file_type": "code",
       "norm_label": "chatbriefingspage()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L274"
+      "source_location": "L278"
     },
     {
       "id": "src_chatbriefingspage_displayname",
@@ -360,7 +396,7 @@
       "file_type": "code",
       "norm_label": "displayname()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L119"
+      "source_location": "L122"
     },
     {
       "id": "src_chatbriefingspage_extractchatbriefings",
@@ -372,7 +408,7 @@
       "file_type": "code",
       "norm_label": "extractchatbriefings()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L209"
+      "source_location": "L212"
     },
     {
       "id": "src_chatbriefingspage_formatdatetimefull",
@@ -384,7 +420,7 @@
       "file_type": "code",
       "norm_label": "formatdatetimefull()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L148"
+      "source_location": "L151"
     },
     {
       "id": "src_chatbriefingspage_formatfilesize",
@@ -396,7 +432,7 @@
       "file_type": "code",
       "norm_label": "formatfilesize()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L128"
+      "source_location": "L131"
     },
     {
       "id": "src_chatbriefingspage_formatphonepretty",
@@ -408,7 +444,7 @@
       "file_type": "code",
       "norm_label": "formatphonepretty()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L161"
+      "source_location": "L164"
     },
     {
       "id": "src_chatbriefingspage_formatrelativeorshort",
@@ -420,7 +456,7 @@
       "file_type": "code",
       "norm_label": "formatrelativeorshort()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L135"
+      "source_location": "L138"
     },
     {
       "id": "src_chatbriefingspage_getinitials",
@@ -432,7 +468,7 @@
       "file_type": "code",
       "norm_label": "getinitials()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L154"
+      "source_location": "L157"
     },
     {
       "id": "src_chatbriefingspage_haptic",
@@ -444,7 +480,7 @@
       "file_type": "code",
       "norm_label": "haptic()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L103"
+      "source_location": "L106"
     },
     {
       "id": "src_chatbriefingspage_normalizestage",
@@ -456,7 +492,7 @@
       "file_type": "code",
       "norm_label": "normalizestage()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L111"
+      "source_location": "L114"
     },
     {
       "id": "src_chatbriefingspage_seeddemobriefings",
@@ -468,7 +504,7 @@
       "file_type": "code",
       "norm_label": "seeddemobriefings()",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L168"
+      "source_location": "L171"
     },
     {
       "id": "src_scheduleconfig_formatdayssummary",
@@ -577,18 +613,6 @@
       "norm_label": "haptic()",
       "source_file": "src/CalendarBoard.tsx",
       "source_location": "L31"
-    },
-    {
-      "id": "src_calendarboard_issameday",
-      "label": "isSameDay()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "CalendarBoard.tsx",
-      "file_type": "code",
-      "norm_label": "issameday()",
-      "source_file": "src/CalendarBoard.tsx",
-      "source_location": "L45"
     },
     {
       "id": "src_calendarboard_startofday",
@@ -901,6 +925,17 @@
       "file_type": "code",
       "norm_label": "briefings.js",
       "source_file": "api/briefings.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "api_media",
+      "label": "media.js",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "media.js",
+      "file_type": "code",
+      "norm_label": "media.js",
+      "source_file": "api/media.js",
       "source_location": "L1"
     },
     {
@@ -1319,7 +1354,7 @@
       "file_type": "code",
       "norm_label": "stage_meta",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L68"
+      "source_location": "L71"
     },
     {
       "id": "src_chatbriefingspage_stage_rank",
@@ -1330,7 +1365,7 @@
       "file_type": "code",
       "norm_label": "stage_rank",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L62"
+      "source_location": "L65"
     },
     {
       "id": "src_chatbriefingspage_status_meta",
@@ -1341,7 +1376,7 @@
       "file_type": "code",
       "norm_label": "status_meta",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L95"
+      "source_location": "L98"
     },
     {
       "id": "src_scheduleconfig",
@@ -1511,6 +1546,18 @@
       "context": "call",
       "source_file": "api/briefings.js",
       "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "api_media_handler",
+      "target": "api_media_verifytoken",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "api/media.js",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -1810,7 +1857,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L318",
+      "source_location": "L337",
       "weight": 1.0
     },
     {
@@ -1822,7 +1869,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L331",
+      "source_location": "L350",
       "weight": 1.0
     },
     {
@@ -1834,7 +1881,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L345",
+      "source_location": "L364",
       "weight": 1.0
     },
     {
@@ -1846,7 +1893,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L348",
+      "source_location": "L367",
       "weight": 1.0
     },
     {
@@ -1858,7 +1905,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L371",
+      "source_location": "L390",
       "weight": 1.0
     },
     {
@@ -1870,7 +1917,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L385",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -1882,7 +1929,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L516",
+      "source_location": "L579",
       "weight": 1.0
     },
     {
@@ -1894,7 +1941,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L210",
+      "source_location": "L213",
       "weight": 1.0
     },
     {
@@ -1906,7 +1953,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L222",
+      "source_location": "L225",
       "weight": 1.0
     },
     {
@@ -2745,6 +2792,28 @@
       "weight": 1.0
     },
     {
+      "source": "api_media",
+      "target": "api_media_handler",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "api/media.js",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "api_media",
+      "target": "api_media_verifytoken",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "api/media.js",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
       "source": "package",
       "target": "package_dependencies",
       "relation": "contains",
@@ -3225,7 +3294,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L103",
+      "source_location": "L106",
       "weight": 1.0
     },
     {
@@ -3236,7 +3305,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L111",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -3247,7 +3316,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L119",
+      "source_location": "L122",
       "weight": 1.0
     },
     {
@@ -3258,7 +3327,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L128",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -3269,7 +3338,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L135",
+      "source_location": "L138",
       "weight": 1.0
     },
     {
@@ -3280,7 +3349,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L148",
+      "source_location": "L151",
       "weight": 1.0
     },
     {
@@ -3291,7 +3360,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L154",
+      "source_location": "L157",
       "weight": 1.0
     },
     {
@@ -3302,7 +3371,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L161",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -3313,7 +3382,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L168",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -3324,7 +3393,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L209",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -3335,7 +3404,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -3346,7 +3415,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L24",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -3357,7 +3426,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L272",
+      "source_location": "L276",
       "weight": 1.0
     },
     {
@@ -3368,7 +3437,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L274",
+      "source_location": "L278",
       "weight": 1.0
     },
     {
@@ -3379,7 +3448,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -3390,7 +3459,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L48",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -3401,7 +3470,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L62",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -3412,7 +3481,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L68",
+      "source_location": "L71",
       "weight": 1.0
     },
     {
@@ -3423,7 +3492,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ChatBriefingsPage.tsx",
-      "source_location": "L95",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -3835,5 +3904,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "3b65f0a9b9685da96b9f05ae02f94975f536dd1c"
+  "built_at_commit": "5c0699af6c95be923d16da5684b1af86246cce69"
 }

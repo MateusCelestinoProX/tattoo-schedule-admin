@@ -2338,6 +2338,28 @@ button, a, input, select {
 .ink-status-btn.is-done.is-selected { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
 .ink-status-btn.is-cancel.is-selected { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
+.ink-del-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.ink-del-btn:hover { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); }
+.ink-del-btn.is-armed {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #fecaca;
+}
+
 .ink-sheet-cta-row { display: flex; gap: 8px; width: 100%; }
 
 .ink-empty {

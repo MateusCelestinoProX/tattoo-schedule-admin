@@ -55,11 +55,23 @@ export default async function handler(req, res) {
       return res.status(upstream.status).end();
     }
     const ct = upstream.headers.get('content-type') || 'application/octet-stream';
-    const arrBuf = await upstream.arrayBuffer();
+    const cl = upstream.headers.get('content-length');
     res.setHeader('Content-Type', ct);
+    if (cl) res.setHeader('Content-Length', cl);
     res.setHeader('Cache-Control', 'private, max-age=3600');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.status(200).send(Buffer.from(arrBuf));
+    res.statusCode = 200;
+    if (upstream.body && typeof upstream.body.getReader === 'function') {
+      const reader = upstream.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) res.write(Buffer.from(value));
+      }
+      return res.end();
+    }
+    const arrBuf = await upstream.arrayBuffer();
+    return res.end(Buffer.from(arrBuf));
   } catch (err) {
     console.error('[ADMIN_MEDIA_PROXY_ERR]', err && err.message ? err.message : 'unknown');
     return res.status(502).json({ ok: false, error: 'Falha ao carregar mídia.' });
