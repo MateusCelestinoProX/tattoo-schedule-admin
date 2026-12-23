@@ -540,6 +540,7 @@ export default function App() {
                   items={chatBriefings}
                   isCloudConnected={isBriefingsLive}
                   isMobile={isMobile}
+                  mediaToken={adminToken}
                   onUpdateStatus={updateBriefingStatus}
                 />
               ) : view === 'config' ? (

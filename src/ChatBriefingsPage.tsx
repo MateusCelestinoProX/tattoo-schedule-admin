@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
   CheckCircle2,
   Clock,
   Copy,
+  Download,
   Film,
   Image as ImageIcon,
   MapPin,
+  Maximize2,
   MessageCircle,
   MessageSquareText,
   Paperclip,
@@ -25,6 +27,7 @@ export interface ReferenceMeta {
   name: string;
   type: string;
   sizeBytes: number;
+  blobPathname?: string;
 }
 
 export interface ChatBriefingRecord {
@@ -227,6 +230,7 @@ export function extractChatBriefings(leads: RawLeadRow[], isCloudConnected: bool
           name: String(refRaw.name),
           type: String(refRaw.type || 'application/octet-stream'),
           sizeBytes: Number(refRaw.sizeBytes || 0),
+          blobPathname: refRaw.blobPathname ? String(refRaw.blobPathname) : undefined,
         }
       : null;
 
@@ -275,11 +279,13 @@ export function ChatBriefingsPage({
   items,
   isCloudConnected,
   isMobile,
+  mediaToken,
   onUpdateStatus,
 }: {
   items: ChatBriefingRecord[];
   isCloudConnected: boolean;
   isMobile: boolean;
+  mediaToken: string | null;
   onUpdateStatus: (id: string, status: string) => Promise<void>;
 }) {
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -287,6 +293,19 @@ export function ChatBriefingsPage({
   const [selectedId, setSelectedId] = useState<string | null>(() => (items[0]?.id ?? null));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ url: string; name: string; meta: string } | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLightbox(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
+
+  const getMediaUrl = (ref: ReferenceMeta | null): string | null => {
+    if (!ref || !ref.blobPathname || !mediaToken) return null;
+    return `/api/media?pathname=${encodeURIComponent(ref.blobPathname)}&token=${encodeURIComponent(mediaToken)}`;
+  };
 
   const counts = useMemo(() => {
     const briefing = items.filter((i) => i.stage === 'briefing_completo').length;
@@ -457,18 +476,62 @@ export function ChatBriefingsPage({
 
             <div className="ink-ref-block">
               <div className="ink-eyebrow"><Paperclip size={13} /> Referência visual</div>
-              {it.referenceMeta ? (
-                <div className="ink-ref-item">
-                  <div className="ink-ref-thumb">
-                    {isVideo ? <Film size={20} /> : <ImageIcon size={20} />}
+              {it.referenceMeta ? (() => {
+                const mediaUrl = getMediaUrl(it.referenceMeta);
+                const metaLabel = `${isVideo ? 'Vídeo' : 'Imagem'} · ${formatFileSize(it.referenceMeta.sizeBytes)}`;
+                if (mediaUrl && isVideo) {
+                  return (
+                    <div className="ink-ref-viewer">
+                      <video className="ink-ref-video" src={mediaUrl} controls playsInline preload="metadata" />
+                      <div className="ink-ref-caption">
+                        <div className="ink-ref-meta">
+                          <strong>{it.referenceMeta.name}</strong>
+                          <span>{metaLabel}</span>
+                        </div>
+                        <a href={mediaUrl} download={it.referenceMeta.name} className="btn-ghost ink-dl-btn">
+                          <Download size={14} /> Baixar
+                        </a>
+                      </div>
+                    </div>
+                  );
+                }
+                if (mediaUrl && !isVideo) {
+                  return (
+                    <div className="ink-ref-viewer">
+                      <button
+                        type="button"
+                        className="ink-ref-img-btn"
+                        onClick={() => setLightbox({ url: mediaUrl, name: it.referenceMeta!.name, meta: metaLabel })}
+                        title="Ampliar imagem"
+                      >
+                        <img src={mediaUrl} alt={it.referenceMeta.name} className="ink-ref-img" loading="lazy" />
+                        <span className="ink-ref-zoom-pill"><Maximize2 size={13} /> Ampliar</span>
+                      </button>
+                      <div className="ink-ref-caption">
+                        <div className="ink-ref-meta">
+                          <strong>{it.referenceMeta.name}</strong>
+                          <span>{metaLabel}</span>
+                        </div>
+                        <a href={mediaUrl} download={it.referenceMeta.name} className="btn-ghost ink-dl-btn">
+                          <Download size={14} /> Baixar
+                        </a>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="ink-ref-item">
+                    <div className="ink-ref-thumb">
+                      {isVideo ? <Film size={20} /> : <ImageIcon size={20} />}
+                    </div>
+                    <div className="ink-ref-meta">
+                      <strong>{it.referenceMeta.name}</strong>
+                      <span>{metaLabel}</span>
+                    </div>
+                    <span className="ink-ref-badge">Sem prévia</span>
                   </div>
-                  <div className="ink-ref-meta">
-                    <strong>{it.referenceMeta.name}</strong>
-                    <span>{isVideo ? 'Vídeo' : 'Imagem'} · {formatFileSize(it.referenceMeta.sizeBytes)}</span>
-                  </div>
-                  <span className="ink-ref-badge">Anexo do chat</span>
-                </div>
-              ) : (
+                );
+              })() : (
                 <p className="ink-muted-inline">Cliente continuou sem enviar arquivo.</p>
               )}
             </div>
@@ -653,6 +716,10 @@ export function ChatBriefingsPage({
                     </div>
                     <p className="ink-row-preview">{it.projectDetails}</p>
                   </div>
+                  {it.referenceMeta && !it.referenceMeta.type.startsWith('video/') && (() => {
+                    const thumbUrl = getMediaUrl(it.referenceMeta);
+                    return thumbUrl ? <img src={thumbUrl} alt="" className="ink-rail-thumb" loading="lazy" /> : null;
+                  })()}
                 </button>
               );
             })}
@@ -673,6 +740,27 @@ export function ChatBriefingsPage({
           <div className="modal-glass ink-mobile-sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             {renderDetail(activeItem, true)}
           </div>
+        </div>
+      )}
+
+      {/* Fullscreen Media Lightbox */}
+      {lightbox && (
+        <div className="ink-lightbox-backdrop" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>
+          <div className="ink-lightbox-bar" onClick={(e) => e.stopPropagation()}>
+            <div className="ink-lightbox-info">
+              <strong>{lightbox.name}</strong>
+              <span>{lightbox.meta}</span>
+            </div>
+            <div className="ink-lightbox-actions">
+              <a href={lightbox.url} download={lightbox.name} className="btn-ghost ink-dl-btn">
+                <Download size={15} /> Baixar
+              </a>
+              <button type="button" className="icon-btn" aria-label="Fechar prévia" onClick={() => setLightbox(null)}>
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+          <img src={lightbox.url} alt={lightbox.name} className="ink-lightbox-img" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>
