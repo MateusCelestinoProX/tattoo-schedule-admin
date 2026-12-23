@@ -14,7 +14,6 @@ import {
   MessageCircle,
   MessageSquareText,
   Paperclip,
-  QrCode,
   Ruler,
   Search,
   Sparkles,
@@ -624,19 +623,6 @@ export function ChatBriefingsPage({
               <div className="ink-fact-row">
                 <span>Sinal Pix</span>
                 <strong className="ink-mono">R$ {it.pixAmount},00</strong>
-              </div>
-              <div className="ink-fact-row">
-                <span>Chave Pix</span>
-                <button
-                  type="button"
-                  className="ink-copy-inline"
-                  onClick={() => copyValue(`px-${it.id}`, it.pixKey)}
-                  title="Copiar chave Pix"
-                >
-                  <QrCode size={12} />
-                  <strong>{it.pixKey}</strong>
-                  {copiedKey === `px-${it.id}` ? <Check size={12} /> : <Copy size={12} />}
-                </button>
               </div>
               <div className="ink-fact-row is-last">
                 <span>Recebido</span>
