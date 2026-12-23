@@ -12,6 +12,7 @@ import {
   List,
   LogOut,
   MessageCircle,
+  MessageSquareText,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -20,6 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CalendarBoard, isSameDay, type CalendarBooking, type CalViewMode } from './CalendarBoard';
+import { ChatBriefingsPage, extractChatBriefings, type RawLeadRow } from './ChatBriefingsPage';
 import { ScheduleSettings } from './ScheduleSettings';
 import {
   DEFAULT_SCHEDULE_CONFIG,
@@ -40,7 +42,7 @@ interface LeadRow {
   notes: string;
 }
 
-type MainView = CalViewMode | 'list' | 'leads' | 'config';
+type MainView = CalViewMode | 'list' | 'leads' | 'chat' | 'config';
 
 const TENANT_SLUG = "tattoo-schedule";
 const BRAND = "Ink Studio Tattoo";
@@ -131,6 +133,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [bookings, setBookings] = useState<CalendarBooking[]>([]);
   const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [rawLeads, setRawLeads] = useState<RawLeadRow[]>([]);
   const [scheduleConfig, setScheduleConfig] = useState<ScheduleConfig>(() =>
     loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG)
   );
@@ -155,6 +158,7 @@ export default function App() {
     if (!sb || !isSB) {
       setBookings(seedBookings());
       setLeads(seedLeads());
+      setRawLeads([]);
       setScheduleConfig(loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG));
       return;
     }
@@ -166,7 +170,10 @@ export default function App() {
         sb.from('minisite_tenants').select('working_hours_json').eq('slug', TENANT_SLUG).maybeSingle(),
       ]);
       if (!bRes.error && bRes.data) setBookings(bRes.data as CalendarBooking[]);
-      if (!lRes.error && lRes.data) setLeads(lRes.data as LeadRow[]);
+      if (!lRes.error && lRes.data) {
+        setLeads(lRes.data as LeadRow[]);
+        setRawLeads(lRes.data as RawLeadRow[]);
+      }
       if (!tRes.error && tRes.data?.working_hours_json) {
         const normalized = normalizeScheduleConfig(tRes.data.working_hours_json, DEFAULT_SCHEDULE_CONFIG);
         setScheduleConfig(normalized);
@@ -208,6 +215,7 @@ export default function App() {
     setSessionEmail(null);
     setBookings([]);
     setLeads([]);
+    setRawLeads([]);
     setSelected(null);
   }
 
@@ -259,6 +267,24 @@ export default function App() {
       setSelected((cur) => (cur && cur.id === id ? { ...cur, status } : cur));
       void loadData();
     }
+  }
+
+  const [demoBriefingStatus, setDemoBriefingStatus] = useState<Record<string, string>>({});
+  const chatBriefings = useMemo(
+    () =>
+      extractChatBriefings(rawLeads, isSB).map((item) =>
+        !isSB && demoBriefingStatus[item.id] ? { ...item, status: demoBriefingStatus[item.id] } : item
+      ),
+    [rawLeads, demoBriefingStatus]
+  );
+
+  async function updateBriefingStatus(id: string, status: string) {
+    if (!sb || !isSB) {
+      haptic();
+      setDemoBriefingStatus((prev) => ({ ...prev, [id]: status }));
+      return;
+    }
+    await setRowStatus('minisite_leads', id, status);
   }
 
   const q = query.trim().toLowerCase();
@@ -348,6 +374,16 @@ export default function App() {
               </div>
 
               <div className="header-actions">
+                <button
+                  type="button"
+                  className={`btn-chat-cta desktop-only ${view === 'chat' ? 'is-active' : ''}`}
+                  onClick={() => changeView('chat')}
+                  title="Abrir respostas do chat de agendamento"
+                >
+                  <MessageSquareText size={15} />
+                  <span>Briefings</span>
+                  <span className="cta-count">{chatBriefings.length}</span>
+                </button>
                 <a href={SITE_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost desktop-only"><ExternalLink size={14} /> Site</a>
                 <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost desktop-only"><Calendar size={14} /> Agenda</a>
                 <button type="button" className="icon-btn" title="Atualizar" aria-label="Atualizar dados" onClick={() => { haptic(); void loadData(); }} disabled={loading}>
@@ -361,9 +397,14 @@ export default function App() {
 
             {/* Mobile Quick External Pills */}
             {isMobile && (
-              <div className="mobile-quick-links">
-                <a href={SITE_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost quick-pill"><ExternalLink size={13} /> Ver Site</a>
-                <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost quick-pill"><Calendar size={13} /> Link Agenda</a>
+              <div className="mobile-quick-links is-four">
+                <button
+                  type="button"
+                  className={`btn-ghost quick-pill is-chat-pill ${view === 'chat' ? 'is-active-pill' : ''}`}
+                  onClick={() => changeView('chat')}
+                >
+                  <MessageSquareText size={13} /> Chat ({chatBriefings.length})
+                </button>
                 <button
                   type="button"
                   className={`btn-ghost quick-pill ${view === 'config' ? 'is-active-pill' : ''}`}
@@ -371,6 +412,8 @@ export default function App() {
                 >
                   <SlidersHorizontal size={13} /> Horários
                 </button>
+                <a href={SITE_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost quick-pill"><ExternalLink size={13} /> Site</a>
+                <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost quick-pill"><Calendar size={13} /> Agenda</a>
               </div>
             )}
 
@@ -410,6 +453,13 @@ export default function App() {
                   }}
                   onSelectBooking={setSelected}
                   onOpenSettings={() => { setConfigFeedback(null); changeView('config'); }}
+                />
+              ) : view === 'chat' ? (
+                <ChatBriefingsPage
+                  items={chatBriefings}
+                  isCloudConnected={isSB}
+                  isMobile={isMobile}
+                  onUpdateStatus={updateBriefingStatus}
                 />
               ) : view === 'config' ? (
                 <ScheduleSettings
