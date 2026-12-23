@@ -434,7 +434,7 @@ export default function App() {
                 <img src={AVATAR} alt={BRAND} className="brand-avatar" />
                 <div className="brand-text">
                   <h1 className="brand-title">{BRAND}</h1>
-                  <div className="brand-sub">{sessionEmail}{!isSB ? ' · demo' : ''}</div>
+                  <div className="brand-sub">{sessionEmail}{!isSB && !blobLive ? ' · demo' : ''}</div>
                 </div>
               </div>
 
@@ -496,28 +496,30 @@ export default function App() {
               </div>
             )}
 
-            {/* Slim Compact KPI Strip (maximizes calendar height!) */}
-            <div className="kpi-strip">
-              <div className="kpi-pill">
-                <span className="kpi-label">Hoje</span>
-                <span className="kpi-value">{todayCount}</span>
+            {/* Slim Compact KPI Strip — hidden on Briefings & Horários to avoid double KPI bars */}
+            {view !== 'chat' && view !== 'config' && (
+              <div className="kpi-strip">
+                <div className="kpi-pill">
+                  <span className="kpi-label">Hoje</span>
+                  <span className="kpi-value">{todayCount}</span>
+                </div>
+                <div className="kpi-pill">
+                  <span className="kpi-label">Total</span>
+                  <span className="kpi-value">{bookings.length}</span>
+                </div>
+                <div className="kpi-pill">
+                  <span className="kpi-label">Pendentes</span>
+                  <span className="kpi-value" style={{ color: '#fcd34d' }}>{pendingCount}</span>
+                </div>
+                <div className="kpi-pill">
+                  <span className="kpi-label">Confirmados</span>
+                  <span className="kpi-value" style={{ color: '#6ee7b7' }}>{confirmedCount}</span>
+                </div>
               </div>
-              <div className="kpi-pill">
-                <span className="kpi-label">Total</span>
-                <span className="kpi-value">{bookings.length}</span>
-              </div>
-              <div className="kpi-pill">
-                <span className="kpi-label">Pendentes</span>
-                <span className="kpi-value" style={{ color: '#fcd34d' }}>{pendingCount}</span>
-              </div>
-              <div className="kpi-pill">
-                <span className="kpi-label">Confirmados</span>
-                <span className="kpi-value" style={{ color: '#6ee7b7' }}>{confirmedCount}</span>
-              </div>
-            </div>
+            )}
 
             {/* Main Calendar / List Panel */}
-            <section className="glass-box main-board">
+            <section className={`glass-box main-board ${view === 'chat' ? 'is-briefings-board' : ''}`}>
               {view === 'day' || view === 'week' || view === 'month' ? (
                 <CalendarBoard
                   mode={view}

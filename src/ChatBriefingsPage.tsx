@@ -7,6 +7,7 @@ import {
   Copy,
   Film,
   Image as ImageIcon,
+  MapPin,
   MessageCircle,
   MessageSquareText,
   Paperclip,
@@ -14,7 +15,6 @@ import {
   Ruler,
   Search,
   Sparkles,
-  User,
   X,
   XCircle,
 } from 'lucide-react';
@@ -65,39 +65,39 @@ const STAGE_RANK: Record<ChatStage, number> = {
   cliente_confirmou_pagamento: 3,
 };
 
-const STAGE_META: Record<ChatStage, { label: string; short: string; bg: string; color: string; border: string; dot: string }> = {
+const STAGE_META: Record<ChatStage, { label: string; short: string; color: string; bg: string; border: string; dot: string }> = {
   briefing_completo: {
-    label: 'Briefing completo',
+    label: 'Briefing recebido',
     short: 'Briefing',
-    bg: 'rgba(56, 189, 248, 0.16)',
     color: '#7dd3fc',
-    border: 'rgba(56, 189, 248, 0.45)',
+    bg: 'rgba(56, 189, 248, 0.14)',
+    border: 'rgba(56, 189, 248, 0.34)',
     dot: '#38bdf8',
   },
   aguardando_pix: {
     label: 'Aguardando Pix',
     short: 'Pix pendente',
-    bg: 'rgba(245, 158, 11, 0.18)',
     color: '#fcd34d',
-    border: 'rgba(245, 158, 11, 0.48)',
+    bg: 'rgba(245, 158, 11, 0.14)',
+    border: 'rgba(245, 158, 11, 0.36)',
     dot: '#fbbf24',
   },
   cliente_confirmou_pagamento: {
     label: 'Pix confirmado',
     short: 'Pix pago',
-    bg: 'rgba(16, 185, 129, 0.18)',
     color: '#6ee7b7',
-    border: 'rgba(16, 185, 129, 0.5)',
+    bg: 'rgba(16, 185, 129, 0.14)',
+    border: 'rgba(16, 185, 129, 0.38)',
     dot: '#34d399',
   },
 };
 
-const STATUS_META: Record<string, { label: string; bg: string; color: string; border: string }> = {
-  new: { label: 'Novo', bg: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc', border: 'rgba(56, 189, 248, 0.42)' },
-  pending: { label: 'Pendente', bg: 'rgba(245, 158, 11, 0.16)', color: '#fcd34d', border: 'rgba(245, 158, 11, 0.42)' },
-  confirmed: { label: 'Confirmado', bg: 'rgba(16, 185, 129, 0.16)', color: '#6ee7b7', border: 'rgba(16, 185, 129, 0.46)' },
-  completed: { label: 'Concluído', bg: 'rgba(139, 92, 246, 0.18)', color: '#c4b5fd', border: 'rgba(139, 92, 246, 0.48)' },
-  cancelled: { label: 'Cancelado', bg: 'rgba(239, 68, 68, 0.16)', color: '#fca5a5', border: 'rgba(239, 68, 68, 0.45)' },
+const STATUS_META: Record<string, { label: string; color: string; bg: string; border: string }> = {
+  new: { label: 'Novo', color: '#7dd3fc', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.3)' },
+  pending: { label: 'Pendente', color: '#fcd34d', bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.3)' },
+  confirmed: { label: 'Confirmado', color: '#6ee7b7', bg: 'rgba(16, 185, 129, 0.12)', border: 'rgba(16, 185, 129, 0.32)' },
+  completed: { label: 'Concluído', color: '#c4b5fd', bg: 'rgba(139, 92, 246, 0.14)', border: 'rgba(139, 92, 246, 0.34)' },
+  cancelled: { label: 'Cancelado', color: '#fca5a5', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.32)' },
 };
 
 function haptic() {
@@ -116,6 +116,15 @@ function normalizeStage(raw: unknown): ChatStage {
   return 'briefing_completo';
 }
 
+function displayName(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return 'Cliente';
+  return trimmed
+    .split(/\s+/)
+    .map((w) => (w.length > 0 ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(' ');
+}
+
 function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
   if (bytes < 1024) return `${bytes} B`;
@@ -123,16 +132,23 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function formatDateTimeShort(iso: string): string {
+function formatRelativeOrShort(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
+  const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (diffMin >= 0 && diffMin < 1) return 'agora';
+  if (diffMin >= 1 && diffMin < 60) return `há ${diffMin} min`;
+  if (diffMin >= 60 && diffMin < 24 * 60) {
+    const h = Math.floor(diffMin / 60);
+    return `há ${h}h`;
+  }
   return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function formatDateTimeFull(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' });
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function getInitials(name: string): string {
@@ -161,7 +177,7 @@ export function seedDemoBriefings(): ChatBriefingRecord[] {
       phone: '31996332244',
       bodyPart: 'Antebraço interno',
       tattooSize: '22cm · fechamento parcial',
-      projectDetails: 'Quero um fechamento em realismo preto e cinza com rosto de leão e relógio romano esmaecendo pro pulso. Primeira tatuagem nesse braço, pele sem cicatrizes e sem cobertura.',
+      projectDetails: 'Fechamento em realismo preto e cinza com rosto de leão e relógio romano esmaecendo pro pulso.',
       referenceMeta: { name: 'ref-leao-relogio.jpg', type: 'image/jpeg', sizeBytes: 1840320 },
       stage: 'cliente_confirmou_pagamento',
       status: 'confirmed',
@@ -176,49 +192,15 @@ export function seedDemoBriefings(): ChatBriefingRecord[] {
       name: 'Larissa Ferreira',
       age: '23',
       phone: '31994118877',
-      bodyPart: 'Costela lateral direita',
+      bodyPart: 'Costela direita',
       tattooSize: '14x8cm',
-      projectDetails: 'Fine line delicado com duas borboletas e ramo de lavanda subindo em curva leve. Somente traço preto bem fino, sem cor e sem sombra pesada.',
+      projectDetails: 'Fine line delicado com duas borboletas e ramo de lavanda, somente traço preto bem fino.',
       referenceMeta: { name: 'borboletas-fineline.png', type: 'image/png', sizeBytes: 942100 },
       stage: 'aguardando_pix',
       status: 'new',
       pixAmount: 199,
       pixKey: '31997746853',
       receivedAt: minAgo(64),
-      isDemo: true,
-    },
-    {
-      id: 'chat-demo-3',
-      submissionId: 'demo-sub-003',
-      name: 'Thiago Martins',
-      age: '31',
-      phone: '31998225511',
-      bodyPart: 'Costas inteiras',
-      tattooSize: 'Cobertura / projeto grande',
-      projectDetails: 'Blackwork geométrico cobrindo uma tribal antiga na escápula esquerda. Tenho disponibilidade para sessões longas aos sábados e quero orçamento completo do fechamento.',
-      referenceMeta: { name: 'video-costas-atual.mp4', type: 'video/mp4', sizeBytes: 5420800 },
-      stage: 'briefing_completo',
-      status: 'new',
-      pixAmount: 199,
-      pixKey: '31997746853',
-      receivedAt: minAgo(195),
-      isDemo: true,
-    },
-    {
-      id: 'chat-demo-4',
-      submissionId: 'demo-sub-004',
-      name: 'Enzo Ribeiro',
-      age: '17',
-      phone: '31993774422',
-      bodyPart: 'Panturrilha esquerda',
-      tattooSize: '16cm',
-      projectDetails: 'Estilo old school preto e cinza com adaga e rosa tradicional. Minha mãe vai me acompanhar para assinar a autorização presencial.',
-      referenceMeta: null,
-      stage: 'briefing_completo',
-      status: 'pending',
-      pixAmount: 199,
-      pixKey: '31997746853',
-      receivedAt: minAgo(410),
       isDemo: true,
     },
   ];
@@ -233,7 +215,6 @@ export function extractChatBriefings(leads: RawLeadRow[], isCloudConnected: bool
     return Boolean(p && (p.source === 'tatuador-studio-pro-schedule' || p.bodyPart || p.tattooSize || p.stage));
   });
 
-  // Deduplicate multi-stage pushes (briefing_completo -> aguardando_pix -> cliente_confirmou_pagamento)
   const grouped = new Map<string, ChatBriefingRecord>();
   for (const row of chatRows) {
     const p = (row.payload && typeof row.payload === 'object' ? row.payload : {}) as Record<string, unknown>;
@@ -288,7 +269,7 @@ export function extractChatBriefings(leads: RawLeadRow[], isCloudConnected: bool
   );
 }
 
-type FilterKey = 'all' | ChatStage | 'confirmed' | 'completed' | 'cancelled';
+type FilterKey = 'all' | ChatStage | 'completed' | 'cancelled';
 
 export function ChatBriefingsPage({
   items,
@@ -305,7 +286,7 @@ export function ChatBriefingsPage({
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(() => (items[0]?.id ?? null));
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const briefing = items.filter((i) => i.stage === 'briefing_completo').length;
@@ -334,38 +315,40 @@ export function ChatBriefingsPage({
 
   const buildWaUrl = (it: ChatBriefingRecord) => {
     const digits = it.phone.replace(/\D+/g, '').replace(/^55/, '');
-    const first = it.name.split(' ')[0] || 'tudo bem';
+    const first = displayName(it.name).split(' ')[0] || 'tudo bem';
     const msg = [
       `Fala ${first}! Recebi seu briefing no Ink Studio.`,
       it.bodyPart ? `Local: ${it.bodyPart}` : '',
       it.tattooSize ? `Tamanho: ${it.tattooSize}` : '',
       it.stage === 'cliente_confirmou_pagamento'
-        ? 'Confirma pra mim o comprovante do Pix de R$ 199 e sua referência aqui pra já deixarmos tudo reservado!'
-        : 'Vamos finalizar os detalhes e confirmar seu horário?',
+        ? 'Me manda o comprovante do Pix de R$ 199 e sua referência aqui pra já confirmarmos o horário!'
+        : 'Vamos alinhar os detalhes e fechar seu horário?',
     ].filter(Boolean).join('\n');
     return `https://wa.me/55${digits}?text=${encodeURIComponent(msg)}`;
   };
 
-  const handleCopySummary = (it: ChatBriefingRecord) => {
+  const copyValue = (key: string, text: string) => {
     haptic();
-    const lines = [
-      `BRIEFING — INK STUDIO TATTOO`,
-      `Cliente: ${it.name}${it.age ? ` (${it.age} anos)` : ''}`,
-      `WhatsApp: ${formatPhonePretty(it.phone)}`,
-      `Parte do corpo: ${it.bodyPart || '—'}`,
-      `Tamanho: ${it.tattooSize || '—'}`,
-      `Etapa: ${STAGE_META[it.stage].label}`,
-      `Referência: ${it.referenceMeta ? `${it.referenceMeta.name} (${formatFileSize(it.referenceMeta.sizeBytes)})` : 'Não enviada'}`,
-      `Descrição: ${it.projectDetails}`,
-      `Recebido em: ${formatDateTimeFull(it.receivedAt)}`,
-    ].join('\n');
     try {
-      void navigator.clipboard.writeText(lines);
+      void navigator.clipboard.writeText(text);
     } catch {
       // ignore
     }
-    setCopiedId(it.id);
-    window.setTimeout(() => setCopiedId((cur) => (cur === it.id ? null : cur)), 1800);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1600);
+  };
+
+  const handleCopySummary = (it: ChatBriefingRecord) => {
+    const lines = [
+      `INK STUDIO — BRIEFING`,
+      `Cliente: ${displayName(it.name)}${it.age ? ` (${it.age} anos)` : ''}`,
+      `WhatsApp: ${formatPhonePretty(it.phone)}`,
+      `Local: ${it.bodyPart || '—'} · Tamanho: ${it.tattooSize || '—'}`,
+      `Status: ${STAGE_META[it.stage].label}`,
+      `Referência: ${it.referenceMeta ? `${it.referenceMeta.name} (${formatFileSize(it.referenceMeta.sizeBytes)})` : 'Não enviada'}`,
+      `Ideia: ${it.projectDetails}`,
+    ].join('\n');
+    copyValue(`sum-${it.id}`, lines);
   };
 
   const renderDetail = (it: ChatBriefingRecord, inSheet: boolean) => {
@@ -375,297 +358,319 @@ export function ChatBriefingsPage({
     const ageNum = Number(it.age);
     const isMinor = Number.isFinite(ageNum) && ageNum > 0 && ageNum < 18;
     const isVideo = Boolean(it.referenceMeta?.type.startsWith('video/'));
+    const niceName = displayName(it.name);
 
     return (
-      <div className={`cb-detail ${inSheet ? 'is-sheet' : ''}`}>
+      <div className={`ink-dossier ${inSheet ? 'is-sheet' : ''}`}>
         {inSheet && <div className="sheet-handle" aria-hidden="true" />}
 
-        <div className="cb-detail-head">
-          <div className="cb-detail-identity">
-            <div className="cb-avatar-lg" style={{ borderColor: st.dot, boxShadow: `0 0 24px ${st.bg}` }}>
-              {getInitials(it.name)}
+        {/* Hero Header */}
+        <div className="ink-dossier-hero">
+          <div className="ink-hero-left">
+            <div className="ink-avatar-lg" style={{ ['--ring' as string]: st.dot }}>
+              {getInitials(niceName)}
             </div>
-            <div className="cb-detail-title-wrap">
-              <div className="cb-detail-badges">
-                <span className="cb-stage-pill" style={{ background: st.bg, color: st.color, borderColor: st.border }}>
-                  <span className="cb-stage-dot" style={{ background: st.dot }} />
-                  {st.label}
-                </span>
-                <span className="status-badge" style={{ background: statusInfo.bg, color: statusInfo.color, border: `1px solid ${statusInfo.border}` }}>
-                  {statusInfo.label}
-                </span>
-                {it.age && <span className={`cb-age-pill ${isMinor ? 'is-minor' : ''}`}>{it.age} anos</span>}
+            <div className="ink-hero-meta">
+              <div className="ink-hero-name-row">
+                <h2 className="ink-hero-name">{niceName}</h2>
+                {it.age && <span className={`ink-age-tag ${isMinor ? 'is-minor' : ''}`}>{it.age} anos</span>}
               </div>
-              <h3 className="cb-detail-name">{it.name}</h3>
-              <div className="cb-detail-time">
-                <Clock size={12} /> Recebido em {formatDateTimeFull(it.receivedAt)}
+              <div className="ink-hero-sub">
+                <span className="ink-dot-label" style={{ color: st.color }}>
+                  <i style={{ background: st.dot }} /> {st.label}
+                </span>
+                <span className="ink-sep">·</span>
+                <span className="ink-status-text" style={{ color: statusInfo.color }}>{statusInfo.label}</span>
+                <span className="ink-sep">·</span>
+                <span className="ink-date-text"><Clock size={12} /> {formatDateTimeFull(it.receivedAt)}</span>
               </div>
             </div>
           </div>
-          {inSheet && (
-            <button type="button" className="icon-btn" aria-label="Fechar" onClick={() => setMobileOpen(false)}>
-              <X size={18} />
-            </button>
-          )}
+
+          <div className="ink-hero-actions">
+            {!inSheet && (
+              <>
+                <button
+                  type="button"
+                  className="btn-ghost ink-icon-label"
+                  onClick={() => handleCopySummary(it)}
+                  title="Copiar resumo completo"
+                >
+                  {copiedKey === `sum-${it.id}` ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedKey === `sum-${it.id}` ? 'Copiado' : 'Copiar'}</span>
+                </button>
+                <a href={buildWaUrl(it)} target="_blank" rel="noopener noreferrer" className="ink-wa-cta">
+                  <MessageCircle size={15} />
+                  <span>WhatsApp</span>
+                </a>
+              </>
+            )}
+            {inSheet && (
+              <button type="button" className="icon-btn" aria-label="Fechar" onClick={() => setMobileOpen(false)}>
+                <X size={18} />
+              </button>
+            )}
+          </div>
         </div>
 
         {isMinor && (
-          <div className="cb-minor-alert">
-            <AlertTriangle size={15} />
-            <span>Menor de 18 anos — exige autorização presencial do responsável legal.</span>
+          <div className="ink-minor-note">
+            <AlertTriangle size={14} />
+            <span>Menor de 18 anos — exige autorização presencial do responsável.</span>
           </div>
         )}
 
-        {/* Funnel 3-step Stepper */}
-        <div className="cb-stepper" aria-label="Progresso no chat">
+        {/* Slim Editorial Stepper */}
+        <div className="ink-stepper" aria-label="Etapa do briefing">
           {[
-            { n: 1, title: 'Briefing', desc: 'Dados & arte' },
-            { n: 2, title: 'Chave Pix', desc: 'Sinal R$ 199' },
-            { n: 3, title: 'Pago', desc: 'Confirmado' },
-          ].map((step, idx) => {
-            const done = rank >= step.n;
-            const current = rank === step.n;
+            { n: 1, label: 'Briefing' },
+            { n: 2, label: 'Chave Pix' },
+            { n: 3, label: `Pago · R$ ${it.pixAmount}` },
+          ].map((s, idx) => {
+            const done = rank >= s.n;
+            const current = rank === s.n;
             return (
-              <div key={step.n} className={`cb-step ${done ? 'is-done' : ''} ${current ? 'is-current' : ''}`}>
-                <div className="cb-step-node">
-                  {done && step.n < rank ? <Check size={12} /> : step.n}
+              <div key={s.n} className="ink-step-wrap">
+                <div className={`ink-step ${done ? 'is-done' : ''} ${current ? 'is-current' : ''}`}>
+                  <span className="ink-step-circle">
+                    {done && s.n < rank ? <Check size={10} /> : s.n}
+                  </span>
+                  <span className="ink-step-label">{s.label}</span>
                 </div>
-                <div className="cb-step-text">
-                  <strong>{step.title}</strong>
-                  <span>{step.desc}</span>
-                </div>
-                {idx < 2 && <div className={`cb-step-line ${rank > step.n ? 'is-lit' : ''}`} />}
+                {idx < 2 && <div className={`ink-step-track ${rank > s.n ? 'is-lit' : ''}`} />}
               </div>
             );
           })}
         </div>
 
-        {/* 4 Spec Tiles */}
-        <div className="cb-specs-grid">
-          <div className="cb-spec-tile">
-            <div className="cb-spec-label"><User size={13} /> Parte do corpo</div>
-            <div className="cb-spec-value">{it.bodyPart || 'Não informado'}</div>
-          </div>
-          <div className="cb-spec-tile">
-            <div className="cb-spec-label"><Ruler size={13} /> Tamanho</div>
-            <div className="cb-spec-value">{it.tattooSize || 'Não informado'}</div>
-          </div>
-          <div className="cb-spec-tile">
-            <div className="cb-spec-label"><MessageCircle size={13} /> WhatsApp</div>
-            <div className="cb-spec-value cb-mono">{formatPhonePretty(it.phone)}</div>
-          </div>
-          <div className="cb-spec-tile">
-            <div className="cb-spec-label"><QrCode size={13} /> Sinal Pix</div>
-            <div className="cb-spec-value cb-mono">R$ {it.pixAmount},00 <small>· {it.pixKey}</small></div>
-          </div>
-        </div>
+        {/* Clean 2-Column Content (Zero Wireframe Boxes!) */}
+        <div className="ink-dossier-body">
+          {/* Primary Column: Tattoo Idea */}
+          <div className="ink-story-col">
+            <div className="ink-eyebrow"><Sparkles size={13} /> Ideia do Projeto</div>
+            <p className="ink-story-text">{it.projectDetails || 'Nenhuma descrição informada.'}</p>
 
-        {/* Detailed Project Description */}
-        <div className="cb-section-card">
-          <div className="cb-section-head">
-            <Sparkles size={14} />
-            <span>Descrição detalhada do projeto</span>
-          </div>
-          <p className="cb-desc-text">{it.projectDetails || 'Nenhuma descrição informada.'}</p>
-        </div>
-
-        {/* Reference File Card */}
-        <div className="cb-section-card">
-          <div className="cb-section-head">
-            <Paperclip size={14} />
-            <span>Referência visual</span>
-          </div>
-          {it.referenceMeta ? (
-            <div className="cb-ref-row">
-              <div className="cb-ref-icon">
-                {isVideo ? <Film size={18} /> : <ImageIcon size={18} />}
-              </div>
-              <div className="cb-ref-info">
-                <strong>{it.referenceMeta.name}</strong>
-                <span>{isVideo ? 'Vídeo' : 'Imagem'} · {it.referenceMeta.type} · {formatFileSize(it.referenceMeta.sizeBytes)}</span>
-              </div>
-              <span className="cb-ref-hint">Confirmar no WhatsApp</span>
+            <div className="ink-chip-strip">
+              <span className="ink-detail-chip"><MapPin size={13} /> {it.bodyPart || 'Local não informado'}</span>
+              <span className="ink-detail-chip"><Ruler size={13} /> {it.tattooSize || 'Tamanho não informado'}</span>
             </div>
-          ) : (
-            <div className="cb-ref-empty">Cliente optou por continuar sem anexar arquivo de referência.</div>
-          )}
+
+            <div className="ink-ref-block">
+              <div className="ink-eyebrow"><Paperclip size={13} /> Referência visual</div>
+              {it.referenceMeta ? (
+                <div className="ink-ref-item">
+                  <div className="ink-ref-thumb">
+                    {isVideo ? <Film size={20} /> : <ImageIcon size={20} />}
+                  </div>
+                  <div className="ink-ref-meta">
+                    <strong>{it.referenceMeta.name}</strong>
+                    <span>{isVideo ? 'Vídeo' : 'Imagem'} · {formatFileSize(it.referenceMeta.sizeBytes)}</span>
+                  </div>
+                  <span className="ink-ref-badge">Anexo do chat</span>
+                </div>
+              ) : (
+                <p className="ink-muted-inline">Cliente continuou sem enviar arquivo.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Secondary Column: Contact & Payment Facts */}
+          <div className="ink-facts-col">
+            <div className="ink-eyebrow">Contato & Sinal</div>
+            <div className="ink-fact-list">
+              <div className="ink-fact-row">
+                <span>WhatsApp</span>
+                <button
+                  type="button"
+                  className="ink-copy-inline"
+                  onClick={() => copyValue(`ph-${it.id}`, formatPhonePretty(it.phone))}
+                  title="Copiar telefone"
+                >
+                  <strong>{formatPhonePretty(it.phone)}</strong>
+                  {copiedKey === `ph-${it.id}` ? <Check size={12} /> : <Copy size={12} />}
+                </button>
+              </div>
+              <div className="ink-fact-row">
+                <span>Idade</span>
+                <strong>{it.age ? `${it.age} anos` : '—'}</strong>
+              </div>
+              <div className="ink-fact-row">
+                <span>Sinal Pix</span>
+                <strong className="ink-mono">R$ {it.pixAmount},00</strong>
+              </div>
+              <div className="ink-fact-row">
+                <span>Chave Pix</span>
+                <button
+                  type="button"
+                  className="ink-copy-inline"
+                  onClick={() => copyValue(`px-${it.id}`, it.pixKey)}
+                  title="Copiar chave Pix"
+                >
+                  <QrCode size={12} />
+                  <strong>{it.pixKey}</strong>
+                  {copiedKey === `px-${it.id}` ? <Check size={12} /> : <Copy size={12} />}
+                </button>
+              </div>
+              <div className="ink-fact-row is-last">
+                <span>Recebido</span>
+                <strong>{formatRelativeOrShort(it.receivedAt)}</strong>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="cb-actions-bar">
-          <a href={buildWaUrl(it)} target="_blank" rel="noopener noreferrer" className="btn-primary cb-wa-btn">
-            <MessageCircle size={16} /> Abrir no WhatsApp
-          </a>
-          <button type="button" className="btn-ghost cb-copy-btn" onClick={() => handleCopySummary(it)}>
-            {copiedId === it.id ? <Check size={15} /> : <Copy size={15} />}
-            {copiedId === it.id ? 'Copiado!' : 'Copiar resumo'}
-          </button>
-        </div>
-        <div className="cb-status-actions">
-          <button type="button" className="btn-ghost modal-action-btn" onClick={() => void onUpdateStatus(it.id, 'confirmed')}>
-            <CheckCircle2 size={14} /> Confirmar
-          </button>
-          <button type="button" className="btn-ghost modal-action-btn" onClick={() => void onUpdateStatus(it.id, 'completed')}>
-            Concluir
-          </button>
-          <button type="button" className="btn-ghost modal-action-btn" onClick={() => void onUpdateStatus(it.id, 'cancelled')}>
-            <XCircle size={14} /> Cancelar
-          </button>
+        {/* Clean Compact Footer Actions */}
+        <div className="ink-dossier-footer">
+          <div className="ink-status-group" role="group" aria-label="Status do atendimento">
+            <button
+              type="button"
+              className={`ink-status-btn is-confirm ${it.status === 'confirmed' ? 'is-selected' : ''}`}
+              onClick={() => void onUpdateStatus(it.id, 'confirmed')}
+            >
+              <CheckCircle2 size={14} /> Confirmar
+            </button>
+            <button
+              type="button"
+              className={`ink-status-btn is-done ${it.status === 'completed' ? 'is-selected' : ''}`}
+              onClick={() => void onUpdateStatus(it.id, 'completed')}
+            >
+              Concluir
+            </button>
+            <button
+              type="button"
+              className={`ink-status-btn is-cancel ${it.status === 'cancelled' ? 'is-selected' : ''}`}
+              onClick={() => void onUpdateStatus(it.id, 'cancelled')}
+            >
+              <XCircle size={14} /> Cancelar
+            </button>
+          </div>
+
+          {inSheet && (
+            <div className="ink-sheet-cta-row">
+              <button type="button" className="btn-ghost" onClick={() => handleCopySummary(it)}>
+                {copiedKey === `sum-${it.id}` ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedKey === `sum-${it.id}` ? 'Copiado' : 'Copiar'}</span>
+              </button>
+              <a href={buildWaUrl(it)} target="_blank" rel="noopener noreferrer" className="ink-wa-cta is-full">
+                <MessageCircle size={15} /> Abrir no WhatsApp
+              </a>
+            </div>
+          )}
         </div>
       </div>
     );
   };
 
   return (
-    <div className="cb-shell">
-      {/* Header */}
-      <div className="cb-header">
-        <div className="settings-title-group">
-          <div className="settings-icon-badge">
-            <MessageSquareText size={18} />
+    <div className="ink-page">
+      {/* Single Clean Top Bar (no double KPI clutter!) */}
+      <div className="ink-topbar">
+        <div className="ink-topbar-title">
+          <h2>Briefings</h2>
+          <span className={`ink-live-dot ${isCloudConnected ? 'is-on' : ''}`} title={isCloudConnected ? 'Sincronizado em tempo real' : 'Modo prévia'}>
+            <i /> {isCloudConnected ? 'Ao vivo' : 'Prévia'}
+          </span>
+          {counts.revenue > 0 && (
+            <span className="ink-rev-pill">R$ {counts.revenue} em sinais</span>
+          )}
+        </div>
+
+        <div className="ink-topbar-controls">
+          <div className="ink-tabs" role="tablist" aria-label="Filtrar por etapa">
+            {(
+              [
+                ['all', 'Todos', counts.total],
+                ['briefing_completo', 'Briefing', counts.briefing],
+                ['aguardando_pix', 'Pix', counts.pixPending],
+                ['cliente_confirmou_pagamento', 'Pago', counts.pixPaid],
+              ] as const
+            ).map(([key, label, n]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={filter === key}
+                className={`ink-tab ${filter === key ? 'is-active' : ''}`}
+                onClick={() => { haptic(); setFilter(key); }}
+              >
+                {label} <span>{n}</span>
+              </button>
+            ))}
           </div>
-          <div>
-            <h2 className="settings-title">Briefings do Chat</h2>
-            <p className="settings-subtitle">
-              Destino único das respostas de <code>tatuador-studio-pro-schedule/agendar</code>
-            </p>
+
+          <div className="ink-search-wrap">
+            <Search size={14} className="ink-search-icon" />
+            <input
+              type="search"
+              placeholder="Buscar cliente ou arte..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="ink-search-input"
+            />
           </div>
         </div>
-        <span className={`settings-sync-pill ${isCloudConnected ? 'is-cloud' : 'is-local'}`}>
-          {isCloudConnected ? 'Destino único · Vercel Blob ao vivo' : 'Conectando armazenamento · prévia demo'}
-        </span>
       </div>
 
-      {/* Funnel KPI Strip */}
-      <div className="cb-kpi-grid">
-        <div className="cb-kpi-card">
-          <span className="cb-kpi-label">Total no Chat</span>
-          <strong className="cb-kpi-value">{counts.total}</strong>
-        </div>
-        <div className="cb-kpi-card">
-          <span className="cb-kpi-label">Briefing Completo</span>
-          <strong className="cb-kpi-value" style={{ color: '#7dd3fc' }}>{counts.briefing}</strong>
-        </div>
-        <div className="cb-kpi-card">
-          <span className="cb-kpi-label">Aguardando Pix</span>
-          <strong className="cb-kpi-value" style={{ color: '#fcd34d' }}>{counts.pixPending}</strong>
-        </div>
-        <div className="cb-kpi-card is-emerald">
-          <span className="cb-kpi-label">Pix Confirmado</span>
-          <strong className="cb-kpi-value" style={{ color: '#6ee7b7' }}>
-            {counts.pixPaid} <small>· R$ {counts.revenue}</small>
-          </strong>
-        </div>
-      </div>
-
-      {/* Toolbar: Search + Filter Pills */}
-      <div className="cb-toolbar">
-        <div className="search-wrap cb-search">
-          <Search size={15} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Buscar nome, parte do corpo, tamanho ou descrição..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="search-input"
-          />
-        </div>
-        <div className="cb-filter-pills" role="tablist" aria-label="Filtrar briefings">
-          {(
-            [
-              ['all', 'Todos'],
-              ['briefing_completo', 'Briefing'],
-              ['aguardando_pix', 'Pix pendente'],
-              ['cliente_confirmou_pagamento', 'Pix pago'],
-              ['completed', 'Concluídos'],
-              ['cancelled', 'Cancelados'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={filter === key}
-              className={`cb-filter-chip ${filter === key ? 'is-active' : ''}`}
-              onClick={() => { haptic(); setFilter(key); }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Split Master-Detail Body */}
+      {/* Main Split Workspace */}
       {filtered.length === 0 ? (
-        <div className="cb-empty-state">
-          <MessageSquareText size={28} />
-          <strong>Nenhum briefing encontrado</strong>
-          <span>Ajuste os filtros ou aguarde novas respostas do chat de agendamento.</span>
+        <div className="ink-empty">
+          <MessageSquareText size={26} />
+          <strong>Nenhum briefing ainda</strong>
+          <span>As respostas enviadas pelo chat de agendamento aparecem aqui automaticamente.</span>
         </div>
       ) : (
-        <div className="cb-split">
-          <div className="cb-list">
+        <div className="ink-workspace">
+          {/* Left Inbox Rail */}
+          <div className="ink-rail">
             {filtered.map((it) => {
               const st = STAGE_META[it.stage];
-              const isSelected = activeItem?.id === it.id && !isMobile;
-              const ageNum = Number(it.age);
-              const isMinor = Number.isFinite(ageNum) && ageNum > 0 && ageNum < 18;
+              const isSel = activeItem?.id === it.id && !isMobile;
+              const niceName = displayName(it.name);
               return (
                 <button
                   key={it.id}
                   type="button"
-                  className={`cb-card ${isSelected ? 'is-selected' : ''}`}
-                  style={{ ['--stage-dot' as string]: st.dot }}
+                  className={`ink-row ${isSel ? 'is-selected' : ''}`}
+                  style={{ ['--dot' as string]: st.dot }}
                   onClick={() => {
                     haptic();
                     setSelectedId(it.id);
                     if (isMobile) setMobileOpen(true);
                   }}
                 >
-                  <div className="cb-card-top">
-                    <div className="cb-avatar-sm" style={{ borderColor: st.dot }}>
-                      {getInitials(it.name)}
-                    </div>
-                    <div className="cb-card-head-meta">
-                      <div className="cb-card-name-row">
-                        <span className="cb-card-name">{it.name}</span>
-                        {it.age && <span className={`cb-age-pill ${isMinor ? 'is-minor' : ''}`}>{it.age}a</span>}
-                      </div>
-                      <span className="cb-card-time">{formatDateTimeShort(it.receivedAt)}</span>
-                    </div>
-                    <span className="cb-stage-pill is-sm" style={{ background: st.bg, color: st.color, borderColor: st.border }}>
-                      {st.short}
-                    </span>
+                  <div className="ink-avatar-sm" style={{ ['--ring' as string]: st.dot }}>
+                    {getInitials(niceName)}
                   </div>
-
-                  <div className="cb-card-chips">
-                    {it.bodyPart && <span className="cb-meta-chip">{it.bodyPart}</span>}
-                    {it.tattooSize && <span className="cb-meta-chip">{it.tattooSize}</span>}
-                    {it.referenceMeta && (
-                      <span className="cb-meta-chip is-file">
-                        <Paperclip size={11} /> {it.referenceMeta.type.startsWith('video/') ? 'Vídeo' : 'Foto'}
-                      </span>
-                    )}
+                  <div className="ink-row-body">
+                    <div className="ink-row-top">
+                      <span className="ink-row-name">{niceName}</span>
+                      <span className="ink-row-time">{formatRelativeOrShort(it.receivedAt)}</span>
+                    </div>
+                    <div className="ink-row-sub">
+                      <span className="ink-row-stage" style={{ color: st.color }}>{st.short}</span>
+                      {it.bodyPart && <><span>·</span><span>{it.bodyPart}</span></>}
+                      {it.referenceMeta && <Paperclip size={11} className="ink-row-clip" />}
+                    </div>
+                    <p className="ink-row-preview">{it.projectDetails}</p>
                   </div>
-
-                  <p className="cb-card-excerpt">{it.projectDetails}</p>
                 </button>
               );
             })}
           </div>
 
+          {/* Right Dossier View */}
           {!isMobile && activeItem && (
-            <aside className="cb-detail-pane">
+            <div className="ink-stage">
               {renderDetail(activeItem, false)}
-            </aside>
+            </div>
           )}
         </div>
       )}
 
-      {/* Mobile Bottom Sheet Dossier */}
+      {/* Mobile Bottom Sheet */}
       {isMobile && mobileOpen && activeItem && (
         <div className="modal-backdrop" onClick={() => setMobileOpen(false)}>
-          <div className="modal-glass cb-mobile-sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-glass ink-mobile-sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             {renderDetail(activeItem, true)}
           </div>
         </div>
