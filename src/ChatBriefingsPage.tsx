@@ -532,7 +532,7 @@ export function ChatBriefingsPage({
           </div>
         </div>
         <span className={`settings-sync-pill ${isCloudConnected ? 'is-cloud' : 'is-local'}`}>
-          {isCloudConnected ? 'Destino único · Supabase ao vivo' : 'Aguardando Supabase · prévia demo'}
+          {isCloudConnected ? 'Destino único · Vercel Blob ao vivo' : 'Conectando armazenamento · prévia demo'}
         </span>
       </div>
 

@@ -7,5 +7,7 @@
   "5": "ChatBriefingsPage.tsx",
   "6": "scheduleConfig.ts",
   "7": "CalendarBoard.tsx",
-  "8": "vite-env.d.ts"
+  "8": "vite-env.d.ts",
+  "9": "admin-login.js",
+  "10": "briefings.js"
 }

@@ -21,7 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CalendarBoard, isSameDay, type CalendarBooking, type CalViewMode } from './CalendarBoard';
-import { ChatBriefingsPage, extractChatBriefings, type RawLeadRow } from './ChatBriefingsPage';
+import { ChatBriefingsPage, extractChatBriefings, type ChatBriefingRecord, type RawLeadRow } from './ChatBriefingsPage';
 import { ScheduleSettings } from './ScheduleSettings';
 import {
   DEFAULT_SCHEDULE_CONFIG,
@@ -52,6 +52,7 @@ const AVATAR = "/avatar-tattoo.jpg";
 const MOCK_EMAIL = "admin@inkstudio.demo";
 const MOCK_PASS = "admin123";
 const SESSION_KEY = "tattoo-schedule-admin:session";
+const TOKEN_KEY = "tattoo-schedule-admin:token";
 const SB_URL = (import.meta.env.VITE_CLIENTS_MINISITES_URL as string | undefined)?.trim() || '';
 const SB_KEY = (import.meta.env.VITE_CLIENTS_MINISITES_ANON_KEY as string | undefined)?.trim() || '';
 const isSB = Boolean(SB_URL && SB_KEY);
@@ -121,6 +122,9 @@ export default function App() {
   const [sessionEmail, setSessionEmail] = useState<string | null>(() => {
     try { return window.sessionStorage.getItem(SESSION_KEY); } catch { return null; }
   });
+  const [adminToken, setAdminToken] = useState<string | null>(() => {
+    try { return window.sessionStorage.getItem(TOKEN_KEY); } catch { return null; }
+  });
   const [authErr, setAuthErr] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -134,6 +138,8 @@ export default function App() {
   const [bookings, setBookings] = useState<CalendarBooking[]>([]);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [rawLeads, setRawLeads] = useState<RawLeadRow[]>([]);
+  const [blobBriefings, setBlobBriefings] = useState<ChatBriefingRecord[]>([]);
+  const [blobLive, setBlobLive] = useState(false);
   const [scheduleConfig, setScheduleConfig] = useState<ScheduleConfig>(() =>
     loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG)
   );
@@ -155,15 +161,37 @@ export default function App() {
 
   const loadData = useCallback(async () => {
     if (!sessionEmail) return;
-    if (!sb || !isSB) {
-      setBookings(seedBookings());
-      setLeads(seedLeads());
-      setRawLeads([]);
-      setScheduleConfig(loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG));
-      return;
-    }
     setLoading(true);
     try {
+      // Load live chat briefings from private Vercel Blob via /api/briefings
+      if (adminToken) {
+        try {
+          const brRes = await fetch('/api/briefings', {
+            headers: { Authorization: `Bearer ${adminToken}` },
+          });
+          if (brRes.status === 401) {
+            try { window.sessionStorage.removeItem(TOKEN_KEY); } catch {}
+            setAdminToken(null);
+          } else if (brRes.ok) {
+            const brJson = (await brRes.json()) as { ok?: boolean; items?: ChatBriefingRecord[] };
+            if (brJson.ok && Array.isArray(brJson.items)) {
+              setBlobBriefings(brJson.items);
+              setBlobLive(true);
+            }
+          }
+        } catch {
+          // keep previous state if transient network error
+        }
+      }
+
+      if (!sb || !isSB) {
+        setBookings(seedBookings());
+        setLeads(seedLeads());
+        setRawLeads([]);
+        setScheduleConfig(loadLocalScheduleConfig(TENANT_SLUG, DEFAULT_SCHEDULE_CONFIG));
+        return;
+      }
+
       const [bRes, lRes, tRes] = await Promise.all([
         sb.from('minisite_bookings').select('*').eq('tenant_slug', TENANT_SLUG).order('start_at', { ascending: false }).limit(300),
         sb.from('minisite_leads').select('*').eq('tenant_slug', TENANT_SLUG).order('created_at', { ascending: false }).limit(300),
@@ -182,7 +210,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [sessionEmail]);
+  }, [sessionEmail, adminToken]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
@@ -199,6 +227,34 @@ export default function App() {
       setAuthBusy(false);
       return;
     }
+    // Authenticate against Tattoo Admin server API to receive signed Bearer token for private Blob briefings
+    try {
+      const loginRes = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: em, password }),
+      });
+      if (loginRes.ok) {
+        const loginJson = (await loginRes.json()) as { ok?: boolean; email?: string; token?: string };
+        if (loginJson.ok && loginJson.token) {
+          try {
+            window.sessionStorage.setItem(SESSION_KEY, loginJson.email || em);
+            window.sessionStorage.setItem(TOKEN_KEY, loginJson.token);
+          } catch {}
+          setAdminToken(loginJson.token);
+          setSessionEmail(loginJson.email || em);
+          setAuthBusy(false);
+          return;
+        }
+      }
+      if (loginRes.status === 401) {
+        setAuthErr('E-mail ou senha incorretos.');
+        setAuthBusy(false);
+        return;
+      }
+    } catch {
+      // Fallback strictly for local Vite dev (no serverless /api/admin-login)
+    }
     if (em === MOCK_EMAIL && password === MOCK_PASS) {
       try { window.sessionStorage.setItem(SESSION_KEY, em); } catch {}
       setSessionEmail(em);
@@ -211,11 +267,17 @@ export default function App() {
   function handleLogout() {
     haptic();
     if (sb && isSB) void sb.auth.signOut();
-    try { window.sessionStorage.removeItem(SESSION_KEY); } catch {}
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    } catch {}
     setSessionEmail(null);
+    setAdminToken(null);
     setBookings([]);
     setLeads([]);
     setRawLeads([]);
+    setBlobBriefings([]);
+    setBlobLive(false);
     setSelected(null);
   }
 
@@ -270,17 +332,34 @@ export default function App() {
   }
 
   const [demoBriefingStatus, setDemoBriefingStatus] = useState<Record<string, string>>({});
+  const isBriefingsLive = blobLive || isSB;
   const chatBriefings = useMemo(
-    () =>
-      extractChatBriefings(rawLeads, isSB).map((item) =>
+    () => {
+      if (blobLive) return blobBriefings;
+      return extractChatBriefings(rawLeads, isSB).map((item) =>
         !isSB && demoBriefingStatus[item.id] ? { ...item, status: demoBriefingStatus[item.id] } : item
-      ),
-    [rawLeads, demoBriefingStatus]
+      );
+    },
+    [blobLive, blobBriefings, rawLeads, demoBriefingStatus]
   );
 
   async function updateBriefingStatus(id: string, status: string) {
+    haptic();
+    if (blobLive && adminToken) {
+      const res = await fetch('/api/briefings', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ submissionId: id, status }),
+      });
+      if (res.ok) {
+        setBlobBriefings((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
+      }
+      return;
+    }
     if (!sb || !isSB) {
-      haptic();
       setDemoBriefingStatus((prev) => ({ ...prev, [id]: status }));
       return;
     }
@@ -457,7 +536,7 @@ export default function App() {
               ) : view === 'chat' ? (
                 <ChatBriefingsPage
                   items={chatBriefings}
-                  isCloudConnected={isSB}
+                  isCloudConnected={isBriefingsLive}
                   isMobile={isMobile}
                   onUpdateStatus={updateBriefingStatus}
                 />

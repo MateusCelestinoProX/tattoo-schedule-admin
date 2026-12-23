@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1798028169.1151738,
-    "seen": 1798028173.8562062,
-    "ast_hash": "c552f4c423b2e92fab7cfdcba5e0515c",
+    "mtime": 1798028874.003472,
+    "seen": 1798028898.740153,
+    "ast_hash": "1525a74f2626e8a80f5154a9ddb0250f",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1797973279.7852292,
-    "seen": 1797973333.894055,
-    "ast_hash": "8aa6fa8018ff800ad14aff5afcaeef17",
+    "mtime": 1798028843.0331025,
+    "seen": 1798028898.740163,
+    "ast_hash": "e7c470da907778fa0d3a6fda07f69236",
     "semantic_hash": ""
   },
   "vite.config.ts": {
@@ -78,9 +78,21 @@
     "semantic_hash": ""
   },
   "src/ChatBriefingsPage.tsx": {
-    "mtime": 1798028157.7378182,
-    "seen": 1798028173.8562088,
-    "ast_hash": "03e975e1059547233ec15c1732bb9db1",
+    "mtime": 1798028874.024901,
+    "seen": 1798028898.740156,
+    "ast_hash": "87ef94365eda00a51764e5d16949b784",
+    "semantic_hash": ""
+  },
+  "api/admin-login.js": {
+    "mtime": 1798028843.0054345,
+    "seen": 1798028898.740142,
+    "ast_hash": "3b4fc31aa326f1f47624beb01deabddd",
+    "semantic_hash": ""
+  },
+  "api/briefings.js": {
+    "mtime": 1798028843.0190604,
+    "seen": 1798028898.740146,
+    "ast_hash": "eba2884b4ffc5deb66904d4a9b12a43f",
     "semantic_hash": ""
   }
 }

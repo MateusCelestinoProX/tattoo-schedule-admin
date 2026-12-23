@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797988711.0776846,
-    "seen": 1797988754.0130901,
-    "ast_hash": "df21b30d581419a5d0cb3284a945d1b8",
+    "mtime": 1798028169.1151738,
+    "seen": 1798028173.8562062,
+    "ast_hash": "c552f4c423b2e92fab7cfdcba5e0515c",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -75,6 +75,12 @@
     "mtime": 1797988626.2958243,
     "seen": 1797988754.013095,
     "ast_hash": "c49a9fe1e5b29f00e2b550a27cd767e2",
+    "semantic_hash": ""
+  },
+  "src/ChatBriefingsPage.tsx": {
+    "mtime": 1798028157.7378182,
+    "seen": 1798028173.8562088,
+    "ast_hash": "03e975e1059547233ec15c1732bb9db1",
     "semantic_hash": ""
   }
 }
